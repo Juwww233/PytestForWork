@@ -31,3 +31,8 @@ def dependent_resource(function_resource):
     """Fixture 依赖：先执行 function_resource，再补充数据。"""
     function_resource["dependent"] = True
     return function_resource
+
+
+def pytest_collection_modifyitems(config, items):
+    """演示 pytest 收集钩子：把带 smoke 标记的用例排在最前面。"""
+    items.sort(key=lambda item: 0 if item.get_closest_marker("smoke") else 1)

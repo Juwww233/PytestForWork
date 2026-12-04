@@ -80,6 +80,7 @@ pytest --cov=src --cov-branch --cov-report=term-missing
 | 参数化 | `tests/test_blackbox.py`、`tests/test_whitebox.py` | `@pytest.mark.parametrize`、`pytest.param(..., id=...)` |
 | Fixture | `tests/conftest.py`、`optional_examples/conftest.py` | `call`、`typical_array`；function/module 作用域、依赖、yield 清理、usefixtures |
 | Mark | `pytest.ini`、`tests/test_*.py`、`optional_examples/test_marks.py` | blackbox/whitebox/smoke/regression 自定义标记；skip/skipif/xfail/filterwarnings |
+| Hook | `optional_examples/conftest.py` | `pytest_collection_modifyitems` 收集阶段调整用例顺序 |
 | 插件 | `requirements.txt`、`optional_examples/test_plugins.py` | pytest-cov、pytest-html、pytest-xdist、pytest-rerunfailures、pytest-mock |
 
 `optional_examples` 只用于演示进阶特性，不参与正式 115 条用例统计。

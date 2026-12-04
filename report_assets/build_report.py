@@ -1427,9 +1427,9 @@ class TestBuildSegments:
     )
     body(
         doc,
-        "另有 optional_examples 演示代码 142 行，专门用于展示 Fixture 作用域、yield "
-        "清理、skip/skipif/xfail/filterwarnings 以及 pytest-mock、pytest-rerunfailures "
-        "等特性，不计入上述 798 行和 115 条正式用例。",
+        "另有 optional_examples 演示代码 146 行，专门用于展示 Fixture 作用域、yield "
+        "清理、skip/skipif/xfail/filterwarnings、pytest 钩子以及 pytest-mock、"
+        "pytest-rerunfailures 等特性，不计入上述 798 行和 115 条正式用例。",
     )
 
     heading(doc, "5.8 执行命令", 2)
@@ -1459,8 +1459,11 @@ pytest optional_examples --html=optional_examples/report.html --self-contained-h
     body(
         doc,
         "除 pytest 本体外，本实践还使用了 5 个常用插件。插件安装后，pytest 会自动发现"
-        "并注册对应的命令行选项、Fixture 或标记，不需要修改被测代码。参数化、Fixture、"
-        "mark 与插件的对应位置如表 5-2 所示。",
+        "并注册对应的命令行选项、Fixture、钩子或标记，不需要修改被测代码。参数化、"
+        "Fixture、mark、钩子与插件的对应位置如表 5-2 所示。配置方面，pytest.ini 负责"
+        "声明式配置（测试路径、文件命名、导入路径、标记注册、默认参数），conftest.py "
+        "负责 Fixture 和 pytest 钩子；两者配合，既不需要在每个测试文件里重复配置，也"
+        "可以在收集阶段动态调整用例。",
     )
     caption(doc, "表 5-2  pytest 特性与代码位置")
     add_table(
@@ -1476,6 +1479,9 @@ pytest optional_examples --html=optional_examples/report.html --self-contained-h
             ["Mark",
              "pytest.ini、tests/test_*.py、optional_examples/test_marks.py",
              "blackbox/whitebox/smoke/regression；skip/skipif/xfail/filterwarnings"],
+            ["Hook",
+             "optional_examples/conftest.py",
+             "pytest_collection_modifyitems：收集阶段把 smoke 用例排到前面"],
             ["插件",
              "requirements.txt、optional_examples/test_plugins.py",
              "pytest-cov、pytest-html、pytest-xdist、pytest-rerunfailures、pytest-mock"],
@@ -1500,6 +1506,8 @@ pytest optional_examples --html=optional_examples/report.html --self-contained-h
              "@pytest.mark.flaky(reruns=2) 或 --reruns 2"],
             ["pytest-mock", "Mock、spy、patch",
              "mocker.spy(...)、mocker.patch(...)"],
+            ["pytest 钩子（内置）", "收集阶段修改用例顺序",
+             "pytest_collection_modifyitems(config, items)"],
             ["JUnit XML（内置）", "生成 XML 测试报告",
              "pytest --junitxml=report.xml"],
         ],
@@ -1549,7 +1557,11 @@ def test_mocker_spy(mocker):
 # pytest-rerunfailures
 @pytest.mark.flaky(reruns=2, reruns_delay=0)
 def test_rerun_until_pass():
-    ...""",
+    ...
+
+# pytest 钩子：收集阶段把 smoke 用例排到前面
+def pytest_collection_modifyitems(config, items):
+    items.sort(key=lambda item: 0 if item.get_closest_marker("smoke") else 1)""",
         font_size=8.2,
     )
     body(
@@ -1559,7 +1571,9 @@ def test_rerun_until_pass():
         "1 rerun；执行 pytest optional_examples -n 2 可验证并行；执行 "
         "--html=... 和 --junitxml=... 可分别生成 HTML 和 XML 报告。插件演示在 "
         "Python 3.9.6、pytest 8.4.2 环境下验证，正式 115 条用例在 Python 3.12.16、"
-        "pytest 9.2.0 下执行。",
+        "pytest 9.2.0 下执行。optional_examples/conftest.py 中的 "
+        "pytest_collection_modifyitems 钩子演示了收集阶段修改用例顺序；如果需要"
+        "自定义命令行参数，还可以在 conftest.py 中实现 pytest_addoption 钩子。",
     )
 
 

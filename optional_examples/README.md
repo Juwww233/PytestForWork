@@ -16,6 +16,7 @@ pytest optional_examples/test_fixture_scope.py -v
 - `yield` 之前准备、之后清理；
 - Fixture 依赖另一个 Fixture；
 - `@pytest.mark.usefixtures` 只执行副作用、不取返回值。
+- `conftest.py` 中的 `pytest_collection_modifyitems` 钩子：收集阶段调整用例顺序。
 
 ## 2. skip、skipif、xfail、filterwarnings
 
