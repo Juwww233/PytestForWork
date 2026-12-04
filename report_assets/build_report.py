@@ -1816,6 +1816,154 @@ def appendices(doc):
         max_lines=40,
     )
 
+    heading(doc, "附录 E  汇报口述要点", 1)
+    body(
+        doc,
+        "本附录把汇报时最常问的三组问题整理成口述提纲，可直接配合第五、六章使用。",
+        first_indent=False,
+    )
+
+    heading(doc, "E.1  目的与项目概览", 2)
+    body(
+        doc,
+        "这次实践的目的不是只写代码，而是完整走一遍“问题建模 → 测试用例设计 → "
+        "pytest 自动化 → 动态执行 → 结果分析”。被测问题有 4 个输入、1 个字典输出，"
+        "内部有分段、前缀和、双重循环；黑盒 52 条、白盒 63 条，共 115 条，语句和"
+        "分支覆盖率都是 100%。",
+    )
+
+    heading(doc, "E.2  怎么运行自己的测试：只测一块、排除其他块", 2)
+    body(
+        doc,
+        "项目分三块：黑盒 tests/test_blackbox.py、白盒 tests/test_whitebox.py、"
+        "进阶演示 optional_examples/。只测一块时，最直接的是指定文件；也可以按 mark "
+        "筛选；只测一条时用 nodeid 或 -k；先确认范围用 --collect-only。",
+    )
+    add_code_block(
+        doc,
+        """# 全部
+pytest -v
+
+# 只测黑盒 / 只测白盒
+pytest tests/test_blackbox.py
+pytest tests/test_whitebox.py
+pytest -m blackbox
+pytest -m whitebox
+
+# 只测一条 / 只测某个编号
+pytest tests/test_blackbox.py::TestScenario::test_banned_splits_array_and_middle_segment_wins
+pytest -k "EP-01"
+
+# 只测插件演示
+pytest optional_examples
+
+# 排除某一块
+pytest --ignore=tests/test_whitebox.py
+pytest -m "blackbox and not smoke"
+pytest -k "not smoke"
+
+# 先看会跑什么，不真正执行
+pytest --collect-only -q""",
+        font_size=8.2,
+    )
+    body(
+        doc,
+        "比如只想测黑盒，不跑白盒和 optional_examples，就用 pytest tests/test_blackbox.py "
+        "或 pytest -m blackbox；如果只想测 EP-01，就用 pytest -k \"EP-01\"。",
+    )
+
+    heading(doc, "E.3  插件、钩子、配置", 2)
+    body(
+        doc,
+        "插件方面：pytest-cov 统计语句/分支覆盖率；pytest-html 生成 HTML 报告；"
+        "pytest-xdist 多进程并行；pytest-rerunfailures 失败重跑；pytest-mock 做 "
+        "spy/patch；JUnit XML 由 pytest 内置支持。",
+    )
+    body(
+        doc,
+        "钩子方面：conftest.py 是 pytest 的本地插件/hook 容器，pytest 会自动发现。"
+        "optional_examples/conftest.py 里的 pytest_collection_modifyitems 在收集阶段"
+        "把 smoke 用例排到前面；常见钩子还有 pytest_configure、pytest_addoption，"
+        "以及 Fixture 的 setup/teardown。",
+    )
+    body(
+        doc,
+        "配置方面：pytest.ini 负责声明式配置——testpaths 指定目录，python_files 指定"
+        "命名，pythonpath 让测试能 import 被测代码，addopts 设置默认参数，markers "
+        "注册标记并配合 --strict-markers。conftest.py 负责 Fixture 和钩子，不需要在"
+        "每个测试文件里重复 import。",
+    )
+
+    heading(doc, "E.4  Mark、参数化、Fixture", 2)
+    body(
+        doc,
+        "Mark：文件级用 pytestmark = pytest.mark.blackbox；单条用 @pytest.mark.smoke；"
+        "执行用 -m，组合用 and/or/not；按名字用 -k；排除文件用 --ignore；先看收集用 "
+        "--collect-only。",
+    )
+    add_code_block(
+        doc,
+        """pytest -m blackbox
+pytest -m whitebox
+pytest -m smoke
+pytest -m "blackbox and not smoke"
+pytest -k "EP-01"
+pytest -k "not smoke\"""",
+        font_size=8.4,
+    )
+    body(
+        doc,
+        "参数化：@pytest.mark.parametrize 把一组输入/预期传给同一个测试函数，"
+        "pytest.param 的 id 会显示在报告里；一个函数被拆成多条独立用例，失败时能"
+        "定位到具体数据。",
+    )
+    add_code_block(
+        doc,
+        """@pytest.mark.parametrize(
+    ("nums", "min_len", "max_len", "banned", "expected"),
+    [
+        pytest.param(
+            [1, -2, 3, 4, -1, 5], 1, 6, [],
+            ok_result(11, 2, 5, 4, [3, 4, -1, 5]),
+            id="EP-01 普通混合数组",
+        ),
+        pytest.param(
+            [-3, -1, -5], 1, 3, [],
+            ok_result(-1, 1, 1, 1, [-1]),
+            id="EP-03 全负数组",
+        ),
+    ],
+)
+def test_valid_equivalence_classes(
+    self, call, nums, min_len, max_len, banned, expected
+):
+    assert call(nums, min_len, max_len, banned) == expected""",
+        font_size=8.2,
+    )
+    body(
+        doc,
+        "Fixture：@pytest.fixture 把函数变成 fixture；测试参数写 fixture 名，pytest "
+        "自动注入；call 封装调用，typical_array 提供典型数据；默认 function 作用域，"
+        "每个测试拿到新实例；yield 前准备、后清理；usefixtures 只取副作用不取返回值。",
+    )
+    add_code_block(
+        doc,
+        """@pytest.fixture
+def call():
+    def _call(nums, min_len=1, max_len=None, banned=None):
+        if max_len is None:
+            max_len = max(len(nums), 1)
+        return max_subarray_with_bans(nums, min_len, max_len, banned)
+    return _call""",
+        font_size=8.4,
+    )
+    body(
+        doc,
+        "一句话总结：参数化解决多组数据复用，Fixture 解决准备/清理，mark 解决分类"
+        "筛选，插件解决覆盖率/报告/并行/重跑/Mock，钩子和 pytest.ini 解决配置和"
+        "执行流程。",
+    )
+
 
 def main():
     doc = setup_document()
