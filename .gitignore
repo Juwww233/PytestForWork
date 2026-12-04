@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+*.pyc
+*.pyo
+optional_examples/report.html
+optional_examples/report.xml
