@@ -404,21 +404,19 @@ def cover(doc):
     set_run_font(run, 16, color=RGBColor(0x40, 0x40, 0x40))
 
     info_items = [
-        ("姓　　名", "________________"),
-        ("学　　号", "________________"),
-        ("班　　级", "________________"),
-        ("指导教师", "________________"),
+        ("姓　　名", "邬宏杰"),
+        ("学　　号", "923106840631"),
     ]
     for label, value in info_items:
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_after = Pt(12)
+        p.paragraph_format.space_after = Pt(18)
         r1 = p.add_run(label + "：")
         set_run_font(r1, 13)
         r2 = p.add_run(value)
         set_run_font(r2, 13)
 
-    for _ in range(5):
+    for _ in range(8):
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(0)
 
