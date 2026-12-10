@@ -631,7 +631,8 @@ def section_2(doc):
     heading(doc, "2.4 核心代码", 2)
     body(
         doc,
-        "下面给出四段核心代码。完整源代码见附录 A，代码中的行号与附录 A 一致。",
+        "下面给出四段核心代码。完整源代码见项目文件 src/max_subarray.py，"
+        "以下代码为节选，保持与完整源代码一致的逻辑。",
     )
     caption(doc, "代码 2-1  输入校验与规范化")
     add_code_block(
@@ -1968,7 +1969,6 @@ def call():
 def main():
     doc = setup_document()
     cover(doc)
-    abstract(doc)
     section_1(doc)
     section_2(doc)
     section_3(doc)
@@ -1976,7 +1976,6 @@ def main():
     section_5(doc)
     section_6(doc)
     section_7(doc)
-    appendices(doc)
     doc.save(OUT)
     print(f"saved: {OUT}")
 
