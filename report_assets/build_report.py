@@ -1,11 +1,17 @@
 """生成《基于 pytest 的自动化单元测试实践》Word 报告。"""
 
+import json
 from pathlib import Path
 
 from docx import Document
 from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_ALIGN_VERTICAL, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
+from docx.enum.text import (
+    WD_ALIGN_PARAGRAPH,
+    WD_LINE_SPACING,
+    WD_TAB_ALIGNMENT,
+    WD_TAB_LEADER,
+)
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
@@ -424,6 +430,84 @@ def cover(doc):
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     run = p.add_run("2026 年 12 月")
     set_run_font(run, 13)
+
+    doc.add_page_break()
+
+
+TOC_ENTRIES = [
+    (1, "一、实践任务与问题描述"),
+    (2, "1.1 实践要求"),
+    (2, "1.2 问题描述"),
+    (2, "1.3 输入与输出"),
+    (2, "1.4 问题特点与测试难点"),
+    (1, "二、被测程序设计"),
+    (2, "2.1 开发方式"),
+    (2, "2.2 总体设计"),
+    (2, "2.3 函数结构"),
+    (2, "2.4 核心代码"),
+    (2, "2.5 关键设计说明"),
+    (1, "三、黑盒测试用例设计"),
+    (2, "3.1 设计方法概述"),
+    (2, "3.2 等价类划分"),
+    (2, "3.3 边界值分析"),
+    (2, "3.4 决策表法"),
+    (2, "3.5 场景法"),
+    (2, "3.6 输出契约测试"),
+    (2, "3.7 黑盒测试小结"),
+    (1, "四、白盒测试用例设计"),
+    (2, "4.1 控制流图与圈复杂度"),
+    (2, "4.2 语句覆盖"),
+    (2, "4.3 判定覆盖"),
+    (2, "4.4 条件覆盖"),
+    (2, "4.5 循环测试"),
+    (2, "4.6 测试预言"),
+    (2, "4.7 白盒测试小结"),
+    (1, "五、pytest 自动化测试实现"),
+    (2, "5.1 项目结构与配置"),
+    (2, "5.2 Fixture 设计"),
+    (2, "5.3 参数化测试"),
+    (2, "5.4 异常测试"),
+    (2, "5.5 标记与筛选"),
+    (2, "5.6 白盒测试代码的组织"),
+    (2, "5.7 测试代码规模"),
+    (2, "5.8 执行命令"),
+    (2, "5.9 插件与进阶特性实践"),
+    (1, "六、动态测试执行与结果"),
+    (2, "6.1 执行环境"),
+    (2, "6.2 执行结果"),
+    (2, "6.3 覆盖率统计"),
+    (2, "6.4 分标记执行结果"),
+    (2, "6.5 结果分析"),
+    (1, "七、测试用例设计之体会"),
+]
+
+
+def toc_page(doc, pages=None):
+    """插入静态目录；pages 为“标题 → 页码”的映射，缺省用 00 占位。"""
+    pages = pages or {}
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(0)
+    p.paragraph_format.space_after = Pt(16)
+    run = p.add_run("目　录")
+    set_run_font(run, 16, bold=True, east_asia_font=HEAD_FONT_CN)
+
+    for level, title in TOC_ENTRIES:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(0)
+        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.line_spacing = 1.15
+        p.paragraph_format.tab_stops.add_tab_stop(
+            Cm(15.4), WD_TAB_ALIGNMENT.RIGHT, WD_TAB_LEADER.DOTS
+        )
+        if level == 2:
+            p.paragraph_format.left_indent = Cm(0.74)
+        size = 11.5 if level == 1 else 10.5
+        run = p.add_run(title)
+        set_run_font(run, size, bold=(level == 1))
+        run = p.add_run("\t" + str(pages.get(title, "00")))
+        set_run_font(run, size, bold=(level == 1))
 
     doc.add_page_break()
 
@@ -1967,6 +2051,11 @@ def call():
 def main():
     doc = setup_document()
     cover(doc)
+    toc_pages = {}
+    toc_file = ROOT / "report_assets" / "toc_pages.json"
+    if toc_file.exists():
+        toc_pages = json.loads(toc_file.read_text(encoding="utf-8"))
+    toc_page(doc, toc_pages)
     section_1(doc)
     section_2(doc)
     section_3(doc)
