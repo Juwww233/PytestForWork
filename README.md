@@ -2,10 +2,18 @@
 
 被测问题：**带长度与禁选约束的最大连续子数组和**。
 
+## 实践报告
+
+- `基于pytest的自动化单元测试实践_报告.docx`
+- `基于pytest的自动化单元测试实践_报告.pdf`
+
+报告共 28 页，包含目录、问题描述、被测代码、黑盒/白盒测试用例表、pytest 实现、
+执行结果、覆盖率统计和 500 字左右的测试用例设计体会；完整源代码与测试代码见项目仓库。
+
 ## 1. 项目结构
 
 ```text
-PytestForWork/
+pytest_subarray_practice/
 ├── pytest.ini                 # pytest 配置：测试目录、标记、导入路径
 ├── requirements.txt           # 依赖清单
 ├── src/
@@ -20,12 +28,13 @@ PytestForWork/
 │   ├── test_fixture_scope.py  # Fixture 作用域、依赖、yield、usefixtures
 │   ├── test_marks.py          # skip、skipif、xfail、filterwarnings
 │   └── test_plugins.py        # pytest-mock、pytest-rerunfailures
+└── report_assets/             # 报告插图与生成脚本
 ```
 
 ## 2. 运行方法
 
 ```bash
-cd PytestForWork
+cd pytest_subarray_practice
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
